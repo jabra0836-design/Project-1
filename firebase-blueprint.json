@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated staff or customer user profile with server-enforced role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "general_manager", "branch_manager", "sales_staff", "storekeeper", "accountant", "hr_manager", "customer"]
+        },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["uid", "displayName", "email", "role", "status"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Dynamic company branch created by the Owner.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["code", "name", "city", "status", "createdBy"]
+    },
+    "Warehouse": {
+      "title": "Warehouse",
+      "description": "Physical storage warehouse inside a branch.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 120 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "location": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["code", "name", "branchId", "status", "createdBy"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Textile product master record (Baariga, Karbasarka, Gorgorad).",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "maxLength": 64 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Baariga", "Karbasarka", "Gorgorad"] },
+        "fabricType": { "type": "string", "maxLength": 80 },
+        "color": { "type": "string", "maxLength": 60 },
+        "pattern": { "type": "string", "maxLength": 80 },
+        "purchasePriceUsd": { "type": "number" },
+        "wholesalePriceUsd": { "type": "number" },
+        "minSellingPriceUsd": { "type": "number" },
+        "reorderLevel": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["sku", "barcode", "name", "category", "wholesalePriceUsd", "status", "createdBy"]
+    },
+    "Roll": {
+      "title": "Roll",
+      "description": "Individual whole textile roll tracked by unique Roll Code and barcode.",
+      "type": "object",
+      "properties": {
+        "rollCode": { "type": "string", "maxLength": 64 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Baariga", "Karbasarka", "Gorgorad"] },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "warehouseId": { "type": "string", "maxLength": 128 },
+        "purchaseCostUsd": { "type": "number" },
+        "landedCostUsd": { "type": "number" },
+        "sellingPriceUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["in_transit", "received", "available", "reserved", "sold", "returned", "damaged"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["rollCode", "barcode", "productId", "branchId", "status", "createdBy"]
+    },
+    "InventoryMovement": {
+      "title": "InventoryMovement",
+      "description": "Immutable roll status and location movement record.",
+      "type": "object",
+      "properties": {
+        "rollId": { "type": "string", "maxLength": 128 },
+        "rollCode": { "type": "string", "maxLength": 64 },
+        "type": { "type": "string", "enum": ["received", "sale", "return", "adjustment", "damage"] },
+        "fromStatus": { "type": "string", "maxLength": 32 },
+        "toStatus": { "type": "string", "maxLength": 32 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["rollId", "rollCode", "type", "toStatus", "branchId", "createdBy"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "China textile supplier record.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 140 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "balanceUsd": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["code", "name", "country", "status", "createdBy"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "China supplier purchase order.",
+      "type": "object",
+      "properties": {
+        "poNumber": { "type": "string", "maxLength": 64 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "totalRolls": { "type": "number" },
+        "totalAmountUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "approved", "ordered", "partially_received", "received", "cancelled"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["poNumber", "supplierId", "totalRolls", "totalAmountUsd", "status", "createdBy"]
+    },
+    "Shipment": {
+      "title": "Shipment",
+      "description": "Import container shipment with landed cost allocation.",
+      "type": "object",
+      "properties": {
+        "shipmentCode": { "type": "string", "maxLength": 64 },
+        "poId": { "type": "string", "maxLength": 128 },
+        "containerNumber": { "type": "string", "maxLength": 64 },
+        "allocationMethod": { "type": "string", "enum": ["equal_per_roll", "value_proportion"] },
+        "status": { "type": "string", "enum": ["in_transit", "arrived", "received"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["shipmentCode", "poId", "containerNumber", "allocationMethod", "status", "createdBy"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Wholesale buyer account with credit limit and live USD balance.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 140 },
+        "type": { "type": "string", "enum": ["wholesale", "regular", "vip"] },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "creditLimitUsd": { "type": "number" },
+        "currentBalanceUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["code", "name", "type", "branchId", "status", "createdBy"]
+    },
+    "SalesInvoice": {
+      "title": "SalesInvoice",
+      "description": "Whole-roll wholesale invoice.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "saleType": { "type": "string", "enum": ["cash", "credit", "partial"] },
+        "totalUsd": { "type": "number" },
+        "paidUsd": { "type": "number" },
+        "outstandingUsd": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["paid", "partially_paid", "unpaid"] },
+        "status": { "type": "string", "enum": ["pending_approval", "confirmed", "returned", "cancelled"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["invoiceNumber", "customerId", "branchId", "saleType", "totalUsd", "status", "createdBy"]
+    },
+    "CustomerPayment": {
+      "title": "CustomerPayment",
+      "description": "Recorded USD customer payment against receivables.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "maxLength": 64 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "amountUsd": { "type": "number" },
+        "method": { "type": "string", "enum": ["cash", "bank", "mobile_money"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["receiptNumber", "customerId", "branchId", "amountUsd", "method", "createdBy"]
+    },
+    "SalesReturn": {
+      "title": "SalesReturn",
+      "description": "Roll-level wholesale sales return request.",
+      "type": "object",
+      "properties": {
+        "returnNumber": { "type": "string", "maxLength": 64 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "refundAmountUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["returnNumber", "invoiceId", "customerId", "branchId", "refundAmountUsd", "status", "createdBy"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Chart of Accounts node for double-entry USD accounting.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 20 },
+        "name": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["asset", "liability", "equity", "revenue", "cogs", "expense"] },
+        "balanceUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["code", "name", "type", "balanceUsd", "status"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Immutable balanced double-entry ledger journal entry.",
+      "type": "object",
+      "properties": {
+        "entryNumber": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 240 },
+        "totalDebitUsd": { "type": "number" },
+        "totalCreditUsd": { "type": "number" },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["entryNumber", "description", "totalDebitUsd", "totalCreditUsd", "createdBy"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "USD operating expense record.",
+      "type": "object",
+      "properties": {
+        "expenseNumber": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "amountUsd": { "type": "number" },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["expenseNumber", "category", "amountUsd", "branchId", "status", "createdBy"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app operational alert.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 400 },
+        "type": { "type": "string", "maxLength": 40 },
+        "isRead": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["title", "message", "type", "isRead", "createdBy"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only system audit event.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 60 },
+        "module": { "type": "string", "maxLength": 60 },
+        "recordId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 320 }
+      },
+      "required": ["actorUid", "action", "module", "recordId", "summary"]
+    },
+    "CompanySettings": {
+      "title": "CompanySettings",
+      "description": "Global company profile and approval thresholds.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "maxLength": 140 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "defaultLanguage": { "type": "string", "enum": ["so", "en"] },
+        "maxDiscountPercent": { "type": "number" }
+      },
+      "required": ["companyName", "currency", "defaultLanguage", "maxDiscountPercent"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/User" }, "description": "Staff and customer profiles with role assignments." },
+    "/branches/{branchId}": { "schema": { "$ref": "#/entities/Branch" }, "description": "Dynamic company branches." },
+    "/warehouses/{warehouseId}": { "schema": { "$ref": "#/entities/Warehouse" }, "description": "Branch warehouses." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Textile product master catalog." },
+    "/rolls/{rollId}": { "schema": { "$ref": "#/entities/Roll" }, "description": "Individual whole textile rolls." },
+    "/inventoryMovements/{movementId}": { "schema": { "$ref": "#/entities/InventoryMovement" }, "description": "Roll movement audit records." },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "China textile suppliers." },
+    "/purchaseOrders/{poId}": { "schema": { "$ref": "#/entities/PurchaseOrder" }, "description": "Supplier purchase orders." },
+    "/shipments/{shipmentId}": { "schema": { "$ref": "#/entities/Shipment" }, "description": "Import container shipments." },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "Wholesale customers." },
+    "/salesInvoices/{invoiceId}": { "schema": { "$ref": "#/entities/SalesInvoice" }, "description": "Whole-roll wholesale invoices." },
+    "/customerPayments/{paymentId}": { "schema": { "$ref": "#/entities/CustomerPayment" }, "description": "Customer USD payments." },
+    "/salesReturns/{returnId}": { "schema": { "$ref": "#/entities/SalesReturn" }, "description": "Sales return records." },
+    "/accounts/{accountId}": { "schema": { "$ref": "#/entities/Account" }, "description": "Chart of Accounts." },
+    "/journalEntries/{entryId}": { "schema": { "$ref": "#/entities/JournalEntry" }, "description": "Balanced double-entry journal entries." },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Operating expenses." },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "In-app notifications." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Append-only audit trail." },
+    "/settings/{docId}": { "schema": { "$ref": "#/entities/CompanySettings" }, "description": "Company settings and thresholds." }
+  }
+}

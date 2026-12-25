@@ -1,0 +1,1402 @@
+MASTER PROMPT — MUSALSAL BUSINESS COMPANY
+
+ENTERPRISE TEXTILE WHOLESALE & IMPORT MANAGEMENT SYSTEM
+
+1. DOORKAAGA IYO UJEEDDADA MASHRUUCA
+
+Waxaad tahay koox xirfadlayaal heer sare ah oo ka kooban:
+
+- Senior Full-Stack Software Engineers
+- Enterprise ERP Architects
+- UI/UX Designers
+- Database Engineers
+- Financial System Developers
+- AI Business Intelligence Engineers
+- Cybersecurity Specialists
+
+Waxaad dhisaysaa software ganacsi oo heer shirkadeed ah oo loogu talagalay Musalsal Business Company, shirkad Soomaaliya ku taalla oo dharka dumarka jumlo ahaan u iibisa, kana soo dejisa China.
+
+Ujeeddadu ma aha in la sameeyo dashboard muuqaal ahaan qurux badan oo keliya. Ujeeddadu waa in la dhiso nidaam ganacsi oo dhab ah, dhammeystiran, ammaan ah, la ballaarin karo, isla markaana maamuli kara howlaha shirkadda oo dhan.
+
+Barnaamijku waa inuu noqdaa mid production-ready ah marka la dhammaystiro, iyadoo adeegyada dibadda ee u baahan credentials si sax ah loo configure-gareeyo.
+
+---
+
+2. XOGTA SHIRKADDA
+
+Magaca shirkadda:
+
+MUSALSAL BUSINESS COMPANY
+
+Business Type:
+Women's Textile Wholesale & Import Company.
+
+Dalka laga soo dejiyo alaabta:
+China.
+
+Dalka ganacsiga:
+Somalia.
+
+Alaabta shirkaddu iibiso:
+
+- Baariga
+- Karbasarka
+- Gorgorad
+
+Sales Model:
+Wholesale only.
+
+Inventory Unit:
+Rolls.
+
+Sales Unit:
+Whole Roll only.
+
+Currency:
+USD ($) only.
+
+Branches:
+Multiple branches. Laamaha waxaa abuuri kara Owner/Super Admin gudaha nidaamka. Ha ku xaddidin tiro ama magaalooyin hore loo sii qeexay.
+
+System Language:
+Somali + English.
+
+Platform:
+Online Web Application + Installable PWA.
+
+Internet:
+Online Only. Nidaamka wuxuu u baahan yahay internet si loo isticmaalo.
+
+Design Reference:
+Sawirka dashboard-ka uu user-ku soo gudbiyey. Ilaali qaabkiisa guud, midabadiisa iyo layout-kiisa, laakiin ka dhig mid ka sii casrisan oo tayo sare leh.
+
+---
+
+3. DESIGN SYSTEM — PREMIUM ENTERPRISE UI/UX
+
+Naqshaddu waa inay noqotaa mid heer sare ah, elegant, premium, professional, modern iyo enterprise-grade.
+
+Color Palette
+
+- Navy Blue: #172554
+- Deep Navy: #0B1535
+- Gold: #C6A15B
+- Cream: #F5F0E6
+- White: #FFFFFF
+- Slate Gray: #64748B
+- Light Background: #F8FAFC
+
+Gold waxaa loo isticmaalaa accents, icons, highlights iyo buttons muhiim ah.
+
+Navy Blue waxaa loo isticmaalaa sidebar, navigation iyo qaybaha muhiimka ah.
+
+Cream iyo White waxaa loo isticmaalaa dashboard background iyo cards.
+
+UI Requirements
+
+- Premium sidebar navigation.
+- Collapsible sidebar.
+- Top navigation bar.
+- Global search.
+- Notifications center.
+- User profile menu.
+- Branch selector.
+- Language switcher.
+- Light mode iyo Dark mode.
+- Responsive layout.
+- Professional typography.
+- Clean tables.
+- Modern charts.
+- Elegant cards.
+- Smooth transitions.
+- Loading skeletons.
+- Empty states.
+- Error states.
+- Confirmation dialogs.
+- Toast notifications.
+
+Ka fogow:
+
+- UI aad u ciriiri ah.
+- Cards badan oo aan muhiim ahayn.
+- Colors aad u dhalaalaya.
+- Design caadi ah oo template ah.
+- Emojis loo isticmaalo icons-ka maamulka.
+- Buttons aan shaqaynayn.
+- Fake dashboard data marka production mode la joogo.
+
+Isticmaal Lucide Icons ama icon library tayo sare leh.
+
+Dashboard-ka waa inuu si dhow ula jaanqaadaa sawirka user-ku bixiyey, isagoo ka sii qurux badan, ka sii nadiifsan, isla markaana xogta shirkadda si fiican u muujinaya.
+
+---
+
+4. SYSTEM ARCHITECTURE
+
+Dhiso architecture nadiif ah oo scalable ah.
+
+Frontend:
+
+- React
+- TypeScript
+- Modern component architecture
+- Tailwind CSS
+- React Router
+- Reusable components
+- Form validation
+- Responsive layouts
+
+Backend:
+
+- Node.js
+- Express.js
+- REST API
+- TypeScript haddii ay ku habboon tahay
+
+Database:
+
+- MongoDB Atlas ama database kale oo production-ready ah.
+
+Authentication:
+
+- Secure authentication.
+- Role-Based Access Control.
+- Secure password hashing.
+- Session/token management.
+- Two-Factor Authentication.
+
+PWA:
+
+- Installable application.
+- App manifest.
+- Appropriate app icons.
+- Responsive desktop/mobile support.
+
+Ha samayn frontend keliya. Database-ka, backend-ka iyo API-yada waa inay si dhab ah u shaqeeyaan.
+
+Dhammaan xogta muhiimka ah waa inay database-ka ku kaydsanaataa, oo aan lagu tiirsanaan localStorage.
+
+Samee:
+
+- Clean project structure.
+- Environment variables.
+- API validation.
+- Error handling.
+- Logging.
+- Database indexes.
+- Pagination.
+- Search and filtering.
+- Secure API middleware.
+
+---
+
+5. USER ROLES & PERMISSIONS
+
+Samee nidaam Role-Based Access Control (RBAC) oo adag.
+
+Super Admin / Owner
+
+Awoodaha:
+
+- Full company access.
+- Create branches.
+- Edit branches.
+- Activate/deactivate branches.
+- Create managers.
+- Create employee accounts.
+- Manage all users.
+- Manage all permissions.
+- View all financial reports.
+- View all branches.
+- Manage settings.
+- Manage AI.
+- View audit logs.
+- Manage products and inventory.
+- Manage imports.
+- Manage customers.
+- Manage suppliers.
+- Manage payroll.
+- Manage all financial operations.
+
+Owner-ku wuxuu leeyahay awoodda ugu sarreysa.
+
+General Manager
+
+- Maamulka guud ee shirkadda.
+- Maamulka howlaha laamaha.
+- Approval workflows.
+- Company reports.
+- Operations monitoring.
+
+Branch Manager
+
+- Maamulka laanta loo xilsaaray.
+- View branch inventory.
+- Approve sales discounts according to permissions.
+- Approve transfers.
+- View branch reports.
+- Manage branch staff within assigned permissions.
+
+Sales Staff
+
+- Create sales.
+- Create invoices.
+- Register payments.
+- View permitted customers.
+- View permitted inventory.
+- Create customer orders.
+- Process permitted sales returns.
+
+Storekeeper
+
+- Manage stock receiving.
+- Manage inventory.
+- Confirm transfers received.
+- View assigned warehouse.
+- Manage inventory records according to permissions.
+
+Accountant
+
+- Manage permitted financial records.
+- Manage expenses.
+- Manage payments.
+- View financial reports.
+- Manage customer balances.
+- Manage supplier balances.
+- Reconcile bank transactions.
+
+HR Manager
+
+- Manage employees.
+- Attendance.
+- Payroll.
+- Leave requests.
+- Employee performance.
+
+Customer
+
+- Customer Portal access.
+- View permitted products.
+- Create wholesale orders.
+- View own invoices.
+- View own payments.
+- View own balances.
+- Download own statements.
+
+Permissions waa in si server-side ah loo xaqiijiyaa. Ha ku tiirsanaan frontend hiding oo keliya.
+
+---
+
+6. DYNAMIC BRANCH MANAGEMENT
+
+Tani waa qayb muhiim ah.
+
+Owner-ku wuxuu awood u leeyahay inuu:
+
+- Abuuro laan cusub.
+- Magaca laanta beddelo.
+- Magaalada laanta beddelo.
+- Cinwaanka laanta geliyo.
+- Phone number geliyo.
+- Branch Manager u magacaabo.
+- Shaqaalaha laanta u xilsaaro.
+- Laan deactivate-gareeyo.
+- Laan activate-gareeyo.
+- Xogta laanta ka eego.
+
+Branch fields:
+
+- Branch ID
+- Branch Name
+- City
+- Address
+- Phone
+- Manager
+- Status
+- Created Date
+
+Ha hardcode-gareyn laamaha shirkadda.
+
+Nidaamku waa inuu taageeraa laamo cusub oo la abuuro mustaqbalka.
+
+---
+
+7. DASHBOARD
+
+Samee dashboard weyn oo premium ah.
+
+Dashboard-ka Owner-ka wuxuu soo bandhigayaa:
+
+- Total Revenue.
+- Total Expenses.
+- Net Profit.
+- Total Inventory Value.
+- Total Rolls Available.
+- Total Rolls Sold.
+- Total Customer Receivables.
+- Total Supplier Payables.
+- Total Branches.
+- Total Employees.
+- Pending Approvals.
+- Active Imports.
+- Monthly Sales.
+- Branch Performance.
+- Best-Selling Fabrics.
+- Slow-Moving Rolls.
+- Customer Debt Overview.
+- Import Shipment Status.
+
+Charts:
+
+- Revenue vs Expenses.
+- Monthly Sales Trend.
+- Branch Comparison.
+- Inventory Distribution.
+- Product Category Sales.
+- Profit Trend.
+
+Dashboard filters:
+
+- Today.
+- This Week.
+- This Month.
+- This Year.
+- Custom Date Range.
+- Branch Filter.
+
+Dashboard-ka waa inuu isticmaalaa xogta database-ka ee dhabta ah.
+
+---
+
+8. PRODUCT & TEXTILE INVENTORY MANAGEMENT
+
+Dhiso Advanced Textile Inventory Management System.
+
+Product categories:
+
+- Baariga
+- Karbasarka
+- Gorgorad
+
+Product fields:
+
+- Product ID.
+- Product Name.
+- Category.
+- Fabric Type.
+- Color.
+- Pattern.
+- Description.
+- Image.
+- Supplier.
+- Purchase Price.
+- Landed Cost.
+- Wholesale Selling Price.
+- Barcode.
+- SKU.
+- Status.
+
+Individual Roll Tracking
+
+Roll kasta wuxuu leeyahay record gaar ah.
+
+Roll fields:
+
+- Roll ID.
+- Product ID.
+- Barcode.
+- QR Code.
+- Batch Number.
+- Import Shipment ID.
+- Supplier ID.
+- Purchase Cost.
+- Landed Cost.
+- Selling Price.
+- Branch ID.
+- Warehouse ID.
+- Date Received.
+- Status.
+
+Roll Status:
+
+- In Transit.
+- Received.
+- Available.
+- Reserved.
+- Sold.
+- Returned.
+- Damaged.
+
+Roll kasta waa inuu lahaadaa unique identifier.
+
+Barcode ama QR Code kasta waa inuu si gaar ah roll-ka ugu xiran yahay.
+
+Nidaamka iibka, wareejinta iyo kaydka waa inuu la socdaa roll kasta.
+
+Inventory Rules
+
+- Roll dhan oo keliya ayaa la iibin karaa.
+- Roll lama kala qaybin karo.
+- Roll lama iibin karo haddii uusan available ahayn.
+- Roll laguma iibin karo laba invoice.
+- Roll kasta wuxuu ka tirsan yahay hal laan iyo hal warehouse marka uu available yahay.
+- Inventory movements waa in la kaydiyaa.
+- Stock adjustment wuxuu u baahan yahay permission.
+- Stock adjustment weyn wuxuu u baahan karaa approval.
+
+---
+
+9. CHINA IMPORT MANAGEMENT
+
+Dhiso Full Import Management System.
+
+Supplier Management
+
+Supplier fields:
+
+- Supplier ID.
+- Supplier Name.
+- Company Name.
+- Country.
+- City.
+- Contact Person.
+- Phone.
+- Email.
+- Address.
+- Payment Terms.
+- Notes.
+- Status.
+
+Purchase Orders
+
+Purchase Order fields:
+
+- PO Number.
+- Supplier.
+- Order Date.
+- Product Items.
+- Rolls Quantity.
+- Unit Purchase Price.
+- Total Purchase Amount.
+- Currency USD.
+- Payment Status.
+- Shipment Status.
+- Expected Arrival Date.
+- Notes.
+
+PO Status:
+
+- Draft.
+- Pending Approval.
+- Approved.
+- Ordered.
+- Partially Received.
+- Received.
+- Cancelled.
+
+Supplier Payments
+
+- Supplier Invoice.
+- Payment Date.
+- Payment Amount.
+- Payment Method.
+- Reference Number.
+- Outstanding Balance.
+- Payment Status.
+
+Shipping & Logistics
+
+- Shipment ID.
+- PO Number.
+- Container Number.
+- Shipping Company.
+- Departure Port.
+- Destination Port.
+- Shipment Date.
+- Estimated Arrival.
+- Actual Arrival.
+- Tracking Number.
+- Shipping Cost.
+- Insurance Cost.
+- Customs Cost.
+- Clearance Cost.
+- Transport Cost.
+- Other Expenses.
+
+Goods Receiving
+
+Marka alaabtu Soomaaliya timaaddo:
+
+- Confirm shipment.
+- Confirm received products.
+- Record received rolls.
+- Record damaged rolls.
+- Record missing rolls.
+- Generate individual Roll IDs.
+- Assign barcode.
+- Assign warehouse.
+- Assign branch.
+- Update inventory.
+
+Landed Cost Calculation
+
+Xisaabi qiimaha dhabta ah ee roll kasta.
+
+Landed Cost:
+
+Purchase Cost + Allocated Shipping + Allocated Customs + Allocated Clearance + Allocated Transport + Allocated Other Costs.
+
+Kharashyada shipment-ka u qaybi rolls-ka iyadoo la adeegsanayo allocation method la doortay, sida:
+
+- Equal per roll.
+- Purchase value proportion.
+
+Nidaamku waa inuu si cad u muujiyo allocation method-ka.
+
+---
+
+10. WHOLESALE SALES MANAGEMENT
+
+Dhiso Sales Management System heer sare ah.
+
+Sales workflow:
+
+1. Select Branch.
+2. Select Customer.
+3. Select Rolls.
+4. Validate Roll Availability.
+5. Calculate Selling Price.
+6. Apply Discount if permitted.
+7. Select Payment Type.
+8. Validate Customer Credit Limit.
+9. Request Approval if needed.
+10. Generate Invoice.
+11. Confirm Sale.
+12. Update Inventory.
+13. Update Customer Balance.
+14. Update Financial Ledger.
+15. Generate Receipt.
+
+Sales Types:
+
+- Cash Sale.
+- Credit Sale.
+- Partial Payment.
+
+Invoice fields:
+
+- Invoice Number.
+- Customer.
+- Branch.
+- Sales Staff.
+- Roll Items.
+- Total Amount.
+- Discount.
+- Paid Amount.
+- Outstanding Amount.
+- Payment Status.
+- Date.
+- Notes.
+
+Payment Status:
+
+- Paid.
+- Partially Paid.
+- Unpaid.
+
+Sales Approval System
+
+Approval waxaa loo baahan yahay marka:
+
+- Discount-ku dhaafo limit-ka.
+- Selling Price-ku ka hooseeyo Minimum Selling Price.
+- Customer Credit Limit la dhaafo.
+- Manager approval loo baahan yahay.
+
+Owner-ku wuxuu dejin karaa approval thresholds.
+
+Sales Return
+
+Samee Sales Return Management.
+
+- Select Invoice.
+- Select Rolls to Return.
+- Return Reason.
+- Return Approval.
+- Refund or Credit Note.
+- Inventory status update.
+- Financial ledger update.
+
+Roll kasta waa in si sax ah loo aqoonsadaa marka la soo celiyo.
+
+---
+
+11. CUSTOMER MANAGEMENT & CUSTOMER PORTAL
+
+Customer Management
+
+Customer fields:
+
+- Customer ID.
+- Customer Name.
+- Business Name.
+- Phone.
+- Email.
+- City.
+- Address.
+- Assigned Branch.
+- Credit Limit.
+- Opening Balance.
+- Current Balance.
+- Status.
+
+Customer types:
+
+- Wholesale Customer.
+- Regular Customer.
+- VIP Customer.
+
+Customer Ledger
+
+Macmiil kasta wuxuu leeyahay ledger gaar ah.
+
+Ledger entries:
+
+- Invoice.
+- Payment.
+- Credit Note.
+- Debit Note.
+- Opening Balance.
+
+Customer balance si toos ah ha loo xisaabiyo.
+
+Customer Portal
+
+Macmiilku wuxuu account u gaar ah ku geli karaa.
+
+Features:
+
+- Customer Dashboard.
+- Product Catalog.
+- Available Rolls.
+- Product Images.
+- Wholesale Prices allowed for the customer.
+- Submit Order.
+- View Order Status.
+- View Invoices.
+- View Payments.
+- View Outstanding Balance.
+- Download Statements.
+- View Purchase History.
+
+Customer portal-ku ma arki karo xogta macaamiisha kale.
+
+Customer Order Approval
+
+Order workflow:
+
+1. Customer submits order.
+2. Order status becomes Pending Approval.
+3. Sales Staff reviews.
+4. Stock availability is validated.
+5. Credit limit is checked.
+6. Manager approval is requested if needed.
+7. Order is approved or rejected.
+8. Approved order can be converted to Sales Invoice.
+9. Inventory is updated when the sale is confirmed.
+10. Customer receives notification.
+
+Orders must not automatically reduce stock before approval and sale confirmation.
+
+---
+
+12. BRANCH TRANSFER MANAGEMENT
+
+Dhiso Branch Inventory Transfer System.
+
+Transfer workflow:
+
+1. Source Branch creates transfer request.
+2. Select destination branch.
+3. Select rolls.
+4. Submit request.
+5. Manager approves or rejects.
+6. Approved rolls are dispatched.
+7. Source inventory is updated.
+8. Destination branch confirms receiving.
+9. Inventory is updated at destination.
+10. Transfer history is recorded.
+
+Transfer Status:
+
+- Draft.
+- Pending Approval.
+- Approved.
+- Rejected.
+- Dispatched.
+- In Transit.
+- Received.
+- Cancelled.
+
+Rolls cannot be transferred if they are sold, reserved, damaged, or unavailable.
+
+---
+
+13. FULL FINANCIAL MANAGEMENT SYSTEM
+
+Dhiso Full Financial Management System.
+
+Currency:
+USD only.
+
+Modules:
+
+- Chart of Accounts.
+- General Ledger.
+- Cash Management.
+- Bank Management.
+- Income Management.
+- Expense Management.
+- Accounts Receivable.
+- Accounts Payable.
+- Customer Payments.
+- Supplier Payments.
+- Payroll Accounting.
+- Profit & Loss.
+- Balance Sheet.
+- Cash Flow Statement.
+- Bank Reconciliation.
+- Branch Financial Reports.
+
+Expense Management
+
+Expense categories:
+
+- Rent.
+- Transportation.
+- Shipping.
+- Customs.
+- Clearance.
+- Employee Salaries.
+- Utilities.
+- Marketing.
+- Office Expenses.
+- Maintenance.
+- Other Expenses.
+
+Expense fields:
+
+- Expense ID.
+- Category.
+- Description.
+- Amount USD.
+- Branch.
+- Date.
+- Payment Method.
+- Reference.
+- Recorded By.
+- Attachment.
+- Approval Status.
+
+Accounting Rules
+
+Use proper double-entry accounting.
+
+Do not calculate net profit by simply subtracting sales from purchases.
+
+Separate:
+
+- Revenue.
+- Cost of Goods Sold (COGS).
+- Gross Profit.
+- Operating Expenses.
+- Net Profit.
+
+Customer payments must update customer balances and financial accounts.
+
+Supplier payments must update supplier balances and financial accounts.
+
+Inventory cost must be recorded properly.
+
+Prevent duplicate financial transactions.
+
+Confirmed accounting transactions must not be silently deleted or edited.
+
+Use reversal entries or credit/debit notes for corrections.
+
+---
+
+14. FULL HR MANAGEMENT SYSTEM
+
+Dhiso Human Resource Management System.
+
+Employee Management
+
+Fields:
+
+- Employee ID.
+- Full Name.
+- Photo.
+- Phone.
+- Email.
+- Address.
+- Job Title.
+- Branch.
+- Department.
+- Hire Date.
+- Salary.
+- Employment Status.
+- Emergency Contact.
+
+Attendance
+
+- Clock In.
+- Clock Out.
+- Attendance Date.
+- Late Arrival.
+- Early Departure.
+- Working Hours.
+- Attendance Reports.
+
+Payroll
+
+- Employee Salary.
+- Allowances.
+- Bonuses.
+- Deductions.
+- Net Salary.
+- Payroll Period.
+- Payment Status.
+- Payment Date.
+- Branch.
+
+Leave Management
+
+- Leave Request.
+- Leave Type.
+- Start Date.
+- End Date.
+- Reason.
+- Approval Status.
+
+Employee Performance
+
+- Performance Evaluation.
+- Manager Comments.
+- Performance Score.
+- Review Date.
+
+HR permissions must be restricted.
+
+---
+
+15. ADVANCED AI BUSINESS INTELLIGENCE
+
+Dhiso AI Business Intelligence Module.
+
+AI-ga wuxuu isticmaali karaa xogta shirkadda ee la oggol yahay.
+
+AI Business Analyst
+
+- Analyze company performance.
+- Analyze monthly revenue.
+- Analyze expenses.
+- Analyze profit.
+- Identify business trends.
+- Generate recommendations.
+
+AI Inventory Analyst
+
+- Identify fast-moving rolls.
+- Identify slow-moving rolls.
+- Identify low-stock products.
+- Identify dead stock.
+- Recommend reorder quantities.
+
+AI Import Advisor
+
+- Analyze purchase history.
+- Analyze sales demand.
+- Recommend products to import from China.
+- Estimate demand by branch.
+- Identify overstock risk.
+
+AI Financial Analyst
+
+- Analyze profit and loss.
+- Analyze customer debt.
+- Identify abnormal expenses.
+- Identify cash flow risks.
+- Generate financial summaries.
+
+AI Branch Analyst
+
+- Compare branch performance.
+- Identify profitable branches.
+- Identify branches with weak sales.
+- Analyze branch expenses.
+- Recommend improvements.
+
+AI Credit Risk Analyst
+
+- Analyze customer payment history.
+- Identify overdue balances.
+- Identify risky customers.
+- Recommend credit limit reviews.
+
+AI Chat Assistant
+
+Owner-ku wuxuu AI-ga weydiin karaa:
+
+- “Laantee ayaa bishan faa'iidada ugu badan samaysay?”
+- “Imisa rolls ayaa gorgorad ah oo la iibiyey?”
+- “Macaamiisha deynta ugu badan leh waa kuwee?”
+- “Waa maxay alaabta aan China ka dalbanayo bisha soo socota?”
+- “Kharashaadka shirkadda bishan maxay ahaayeen?”
+- “Maxaa keenay in iibku hoos u dhaco?”
+
+AI-ga waa inuu jawaabaha ku saleeyaa xogta database-ka.
+
+AI-gu waa inuu sheegaa haddii xogtu ku filnayn.
+
+AI-gu ma samayn karo financial transactions, stock adjustments, approvals ama deletions isaga oo aan user-ku fasixin.
+
+---
+
+16. NOTIFICATION SYSTEM
+
+Dhiso centralized notification system.
+
+Channels:
+
+- In-App Notifications.
+- SMS.
+- WhatsApp Business.
+- Email.
+
+Notification Events:
+
+- New Customer Order.
+- Order Approval.
+- Order Rejection.
+- Payment Received.
+- Customer Debt Overdue.
+- Supplier Payment Due.
+- Shipment Arrival.
+- Stock Alerts.
+- Transfer Approval.
+- Transfer Received.
+- Expense Approval.
+- Payroll Updates.
+- Daily Management Reports.
+
+Integrations:
+
+- SMS provider configuration.
+- WhatsApp Business API configuration.
+- Email provider configuration.
+
+Ha samayn notifications fake ah.
+
+Haddii provider credentials aan la helin, integration-ku waa inuu muujiyaa inuu u baahan yahay configuration.
+
+---
+
+17. PUBLIC COMPANY WEBSITE
+
+Dhiso website rasmi ah oo Musalsal Business Company leeyahay.
+
+Website pages:
+
+- Home.
+- About Us.
+- Our Products.
+- Baariga.
+- Karbasarka.
+- Gorgorad.
+- Wholesale Services.
+- Branches.
+- Contact Us.
+- Customer Login.
+- Customer Registration.
+
+Website-ka waa inuu noqdaa:
+
+- Premium.
+- Responsive.
+- SEO-friendly.
+- Somali + English.
+- Modern.
+- Elegant.
+
+Product images waa in maamulka ka beddeli karo.
+
+Website-ka dadweynaha waa inuu muujiyo oo keliya xogta shirkaddu oggolaatay in la soo bandhigo.
+
+---
+
+18. REPORTS & EXPORTS
+
+Dhiso Full Reporting System.
+
+Export formats:
+
+- PDF.
+- Excel.
+- Print.
+
+Reports:
+
+- Sales Reports.
+- Inventory Reports.
+- Import Reports.
+- Branch Reports.
+- Customer Reports.
+- Customer Debt Reports.
+- Supplier Reports.
+- Supplier Debt Reports.
+- Financial Reports.
+- Profit & Loss Reports.
+- Cash Flow Reports.
+- HR Reports.
+- Payroll Reports.
+- Attendance Reports.
+- Transfer Reports.
+- Audit Reports.
+
+Reports must support:
+
+- Date Filters.
+- Branch Filters.
+- Product Filters.
+- Customer Filters.
+- Supplier Filters.
+- Employee Filters.
+- Status Filters.
+
+Reports must use real database data.
+
+---
+
+19. ENTERPRISE SECURITY
+
+Dhiso Enterprise Security System.
+
+Features:
+
+- Two-Factor Authentication.
+- Role-Based Access Control.
+- Secure Password Hashing.
+- Session Management.
+- Login Alerts.
+- Audit Logs.
+- Automatic Backups.
+- API Security.
+- Database Security.
+- Input Validation.
+- Rate Limiting.
+- Secure File Uploads.
+- Branch-level Data Restrictions.
+
+Audit Log
+
+Record:
+
+- User ID.
+- User Name.
+- Action.
+- Module.
+- Record ID.
+- Timestamp.
+- Branch.
+- Before Value.
+- After Value.
+- IP Address when available.
+
+Audit logs must not be editable by ordinary users.
+
+Sensitive financial and inventory operations must be logged.
+
+Backup
+
+Create automatic database backups.
+
+Provide backup retention settings.
+
+Backup restoration must be restricted to authorized users.
+
+---
+
+20. SETTINGS & SYSTEM CONFIGURATION
+
+Dhiso Settings Module.
+
+Settings:
+
+- Company Name.
+- Company Logo.
+- Company Address.
+- Company Phone.
+- Company Email.
+- Currency.
+- Language.
+- Theme.
+- Branch Management.
+- User Management.
+- Permissions.
+- Approval Thresholds.
+- Notification Providers.
+- AI Configuration.
+- Invoice Configuration.
+- Barcode Configuration.
+- Backup Configuration.
+
+Owner-ku waa inuu awood u yeesho inuu logo-ga shirkadda beddelo.
+
+Company name:
+Musalsal Business Company.
+
+Currency:
+USD.
+
+Language:
+Somali + English.
+
+---
+
+21. DATABASE DESIGN
+
+Samee database schemas ku habboon modules-ka.
+
+Collections ama tables:
+
+- Users.
+- Roles.
+- Permissions.
+- Branches.
+- Warehouses.
+- Employees.
+- Customers.
+- CustomerAccounts.
+- Suppliers.
+- Products.
+- ProductCategories.
+- Rolls.
+- InventoryMovements.
+- PurchaseOrders.
+- PurchaseOrderItems.
+- ImportShipments.
+- ShipmentExpenses.
+- SupplierPayments.
+- Sales.
+- SalesItems.
+- SalesInvoices.
+- SalesPayments.
+- SalesReturns.
+- CustomerOrders.
+- Transfers.
+- TransferItems.
+- Expenses.
+- ChartOfAccounts.
+- JournalEntries.
+- JournalEntryLines.
+- Payroll.
+- Attendance.
+- LeaveRequests.
+- Notifications.
+- AuditLogs.
+- AIReports.
+- CompanySettings.
+
+Define:
+
+- Relationships.
+- Validation.
+- Unique constraints.
+- Indexes.
+- Required fields.
+- Status enums.
+- CreatedAt.
+- UpdatedAt.
+
+Use database transactions where required, especially sales, payments, inventory updates, transfers and accounting entries.
+
+---
+
+22. FUNCTIONALITY REQUIREMENTS
+
+Waxaan rabaa in dhammaan modules-ku noqdaan kuwo dhab ahaan shaqeynaya.
+
+Ha samayn:
+
+- Static dashboards only.
+- Fake buttons.
+- Fake forms.
+- Fake database records in production.
+- Simulated financial calculations.
+- Hardcoded branches.
+- Hardcoded users.
+- Hardcoded permissions.
+- Hardcoded product inventories.
+
+Buttons kasta waa inuu leeyahay action sax ah.
+
+Forms kasta waa inuu leeyahay validation.
+
+Tables kasta waa inuu leeyahay search, filtering iyo pagination marka ay ku habboon tahay.
+
+CRUD operations waa inay shaqeeyaan.
+
+Create, Read, Update iyo Delete waa in lagu xaddido permissions.
+
+Financial records iyo sales transactions la xaqiijiyey waa inaan si toos ah loo tirtirin.
+
+---
+
+23. DEVELOPMENT PHASES
+
+Mashruuca u dhis si nidaamsan.
+
+Phase 1 — Foundation
+
+- Project Setup.
+- Design System.
+- Authentication.
+- Database.
+- RBAC.
+- Dynamic Branch Management.
+- Main Dashboard.
+
+Phase 2 — Inventory
+
+- Product Management.
+- Roll Tracking.
+- Barcode.
+- Warehouse Management.
+- Inventory Movements.
+
+Phase 3 — Import Management
+
+- Supplier Management.
+- Purchase Orders.
+- Shipment Tracking.
+- Import Expenses.
+- Goods Receiving.
+- Landed Cost.
+
+Phase 4 — Sales
+
+- Sales Workflow.
+- Invoices.
+- Payments.
+- Customer Management.
+- Customer Ledger.
+- Approval System.
+- Sales Returns.
+
+Phase 5 — Financial Management
+
+- General Ledger.
+- Expenses.
+- Cash Management.
+- Bank Management.
+- Accounts Receivable.
+- Accounts Payable.
+- Profit & Loss.
+
+Phase 6 — HR
+
+- Employee Management.
+- Attendance.
+- Payroll.
+- Leave.
+- Performance.
+
+Phase 7 — Customer Portal & Website
+
+- Public Website.
+- Customer Registration.
+- Customer Login.
+- Product Catalog.
+- Customer Orders.
+- Customer Statements.
+
+Phase 8 — AI & Notifications
+
+- AI Business Analyst.
+- AI Financial Analyst.
+- AI Inventory Analyst.
+- AI Import Advisor.
+- AI Branch Analyst.
+- Notification Integrations.
+
+Phase 9 — Reports & Security
+
+- PDF Reports.
+- Excel Reports.
+- Print.
+- Audit Logs.
+- 2FA.
+- Backup.
+- Security Testing.
+
+Phase 10 — Production
+
+- Build Testing.
+- API Testing.
+- Database Testing.
+- Authentication Testing.
+- Permissions Testing.
+- Financial Accuracy Testing.
+- Inventory Consistency Testing.
+- Responsive UI Testing.
+- Deployment Configuration.
+
+---
+
+24. FINAL INSTRUCTIONS
+
+Waxaan rabaa software dhab ah oo enterprise-grade ah.
+
+Mudnaanta sii:
+
+1. Functional correctness.
+2. Financial accuracy.
+3. Inventory accuracy.
+4. Security.
+5. Database integrity.
+6. UI/UX quality.
+7. Scalability.
+8. Maintainability.
+
+Haddii feature-ku u baahan yahay backend, samee backend-ka.
+
+Haddii feature-ku u baahan yahay database, samee database schema-ga.
+
+Haddii feature-ku u baahan yahay API, samee API-ga.
+
+Haddii feature-ku u baahan yahay integration, samee integration architecture sax ah.
+
+Ha ka tagin modules muhiim ah oo aan shaqaynayn.
+
+Ha isticmaalin fake data production mode.
+
+Haddii xog demo loo baahan yahay, ku samee demo mode gaar ah.
+
+Marka aad dhammaystirto:
+
+- Soo bandhig project structure.
+- Soo bandhig database schemas.
+- Soo bandhig environment variables.
+- Soo bandhig setup instructions.
+- Soo bandhig build instructions.
+- Soo bandhig deployment instructions.
+- Soo bandhig test instructions.
+
+Nidaamka waa inuu noqdaa mid si fudud loogu deploy-gareyn karo adeegyada production-ka sida Render, Cloudflare ama adeegyo kale oo ku habboon.
+
+Dhis MUSALSAL BUSINESS COMPANY — Premium Enterprise Textile Wholesale & Import ERP System.
+
+Ha ku ekaan qorshe ama sharaxaad. Bilow dhismaha application-ka dhabta ah, si module-module ah, adigoo ilaalinaya architecture-ka iyo design-ka la qeexay.
+
+Haddii mashruucu weyn yahay oo aan hal mar lagu dhammayn karin, sii wad implementation-ka adigoo ilaalinaya project structure-ka, database schema-ga iyo functionality-ga modules-ka hore.

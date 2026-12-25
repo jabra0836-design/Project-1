@@ -1,0 +1,6 @@
+{
+  "name": "Musalsal Business Company ERP",
+  "description": "Enterprise women's textile wholesale and China import ERP with roll-level inventory, double-entry USD accounting, dynamic branches, bilingual Somali/English UI, and AI business intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

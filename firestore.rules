@@ -1,0 +1,629 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNonNegNum(val) {
+      return (val is int || val is float) && val >= 0 && val <= 100000000;
+    }
+
+    function isPosNum(val) {
+      return (val is int || val is float) && val > 0 && val <= 100000000;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Bootstrapped Owner email check (verified token required)
+    function isBootstrappedOwner() {
+      return isVerified() && request.auth.token.email == 'jabra0836@gmail.com';
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userRole() {
+      return hasUserDoc()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : 'none';
+    }
+
+    function isActiveUser() {
+      return isBootstrappedOwner() || (
+        isVerified() &&
+        hasUserDoc() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+      );
+    }
+
+    function isOwner() {
+      return isBootstrappedOwner() || (isActiveUser() && userRole() == 'owner');
+    }
+
+    function isManager() {
+      return isOwner() || (isActiveUser() && userRole() in ['general_manager', 'branch_manager']);
+    }
+
+    function isStaff() {
+      return isOwner() || (isActiveUser() && userRole() in ['general_manager', 'branch_manager', 'sales_staff', 'storekeeper', 'accountant', 'hr_manager']);
+    }
+
+    function isAccountantOrManager() {
+      return isOwner() || (isActiveUser() && userRole() in ['general_manager', 'branch_manager', 'accountant']);
+    }
+
+    function isStoreOrManager() {
+      return isOwner() || (isActiveUser() && userRole() in ['general_manager', 'branch_manager', 'storekeeper']);
+    }
+
+    function isSalesOrManager() {
+      return isOwner() || (isActiveUser() && userRole() in ['general_manager', 'branch_manager', 'sales_staff']);
+    }
+
+    // Entity Validation Blueprints (Pillar 2)
+    function isValidUserProfile(d) {
+      return d.keys().hasAll(['uid', 'displayName', 'email', 'role', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'branchId', 'status', 'createdAt', 'updatedAt'])
+        && isStr(d.uid, 1, 128)
+        && isStr(d.displayName, 1, 120)
+        && isStr(d.email, 3, 200)
+        && d.role in ['owner', 'general_manager', 'branch_manager', 'sales_staff', 'storekeeper', 'accountant', 'hr_manager', 'customer']
+        && (!('branchId' in d) || d.branchId == null || isStr(d.branchId, 0, 128))
+        && d.status in ['active', 'inactive']
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidBranch(d) {
+      return d.keys().hasAll(['code', 'name', 'city', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['code', 'name', 'city', 'address', 'phone', 'managerName', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.code, 1, 32)
+        && isStr(d.name, 1, 120)
+        && isStr(d.city, 1, 80)
+        && (!('address' in d) || isStr(d.address, 0, 240))
+        && (!('phone' in d) || isStr(d.phone, 0, 40))
+        && (!('managerName' in d) || isStr(d.managerName, 0, 120))
+        && d.status in ['active', 'inactive']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidWarehouse(d) {
+      return d.keys().hasAll(['code', 'name', 'branchId', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['code', 'name', 'branchId', 'location', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.code, 1, 32)
+        && isStr(d.name, 1, 120)
+        && isStr(d.branchId, 1, 128)
+        && (!('location' in d) || isStr(d.location, 0, 200))
+        && d.status in ['active', 'inactive']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidProduct(d) {
+      return d.keys().hasAll(['sku', 'barcode', 'name', 'category', 'purchasePriceUsd', 'wholesalePriceUsd', 'minSellingPriceUsd', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['sku', 'barcode', 'name', 'category', 'fabricType', 'color', 'pattern', 'description', 'imageUrl', 'purchasePriceUsd', 'wholesalePriceUsd', 'minSellingPriceUsd', 'reorderLevel', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.sku, 1, 64)
+        && isStr(d.barcode, 1, 64)
+        && isStr(d.name, 1, 140)
+        && d.category in ['Baariga', 'Karbasarka', 'Gorgorad']
+        && (!('fabricType' in d) || isStr(d.fabricType, 0, 80))
+        && (!('color' in d) || isStr(d.color, 0, 60))
+        && (!('pattern' in d) || isStr(d.pattern, 0, 80))
+        && (!('description' in d) || isStr(d.description, 0, 500))
+        && (!('imageUrl' in d) || isStr(d.imageUrl, 0, 400))
+        && isNonNegNum(d.purchasePriceUsd)
+        && isNonNegNum(d.wholesalePriceUsd)
+        && isNonNegNum(d.minSellingPriceUsd)
+        && (!('reorderLevel' in d) || isNonNegNum(d.reorderLevel))
+        && d.status in ['active', 'inactive']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidRoll(d) {
+      return d.keys().hasAll(['rollCode', 'barcode', 'productId', 'productName', 'category', 'branchId', 'purchaseCostUsd', 'landedCostUsd', 'sellingPriceUsd', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['rollCode', 'barcode', 'productId', 'productName', 'category', 'supplierId', 'shipmentId', 'branchId', 'warehouseId', 'batchNumber', 'dateReceived', 'purchaseCostUsd', 'landedCostUsd', 'sellingPriceUsd', 'status', 'soldInvoiceId', 'notes', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.rollCode, 1, 64)
+        && isStr(d.barcode, 1, 64)
+        && isStr(d.productId, 1, 128)
+        && isStr(d.productName, 1, 140)
+        && d.category in ['Baariga', 'Karbasarka', 'Gorgorad']
+        && (!('supplierId' in d) || d.supplierId == null || isStr(d.supplierId, 0, 128))
+        && (!('shipmentId' in d) || d.shipmentId == null || isStr(d.shipmentId, 0, 128))
+        && isStr(d.branchId, 1, 128)
+        && (!('warehouseId' in d) || d.warehouseId == null || isStr(d.warehouseId, 0, 128))
+        && (!('batchNumber' in d) || isStr(d.batchNumber, 0, 64))
+        && (!('dateReceived' in d) || isStr(d.dateReceived, 0, 32))
+        && (!('soldInvoiceId' in d) || d.soldInvoiceId == null || isStr(d.soldInvoiceId, 0, 128))
+        && (!('notes' in d) || isStr(d.notes, 0, 300))
+        && isNonNegNum(d.purchaseCostUsd)
+        && isNonNegNum(d.landedCostUsd)
+        && isNonNegNum(d.sellingPriceUsd)
+        && d.status in ['in_transit', 'received', 'available', 'reserved', 'sold', 'returned', 'damaged']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidMovement(d) {
+      return d.keys().hasAll(['rollId', 'rollCode', 'type', 'toStatus', 'branchId', 'createdBy', 'createdAt'])
+        && d.keys().hasOnly(['rollId', 'rollCode', 'type', 'fromStatus', 'toStatus', 'branchId', 'referenceId', 'notes', 'createdBy', 'createdAt'])
+        && isStr(d.rollId, 1, 128)
+        && isStr(d.rollCode, 1, 64)
+        && d.type in ['received', 'sale', 'return', 'adjustment', 'damage']
+        && (!('fromStatus' in d) || isStr(d.fromStatus, 0, 32))
+        && isStr(d.toStatus, 1, 32)
+        && isStr(d.branchId, 1, 128)
+        && (!('referenceId' in d) || isStr(d.referenceId, 0, 128))
+        && (!('notes' in d) || isStr(d.notes, 0, 300))
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidSupplier(d) {
+      return d.keys().hasAll(['code', 'name', 'country', 'status', 'balanceUsd', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['code', 'name', 'companyName', 'country', 'city', 'contactPerson', 'phone', 'email', 'paymentTerms', 'notes', 'status', 'balanceUsd', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.code, 1, 32)
+        && isStr(d.name, 1, 140)
+        && (!('companyName' in d) || isStr(d.companyName, 0, 160))
+        && isStr(d.country, 1, 80)
+        && (!('city' in d) || isStr(d.city, 0, 80))
+        && (!('contactPerson' in d) || isStr(d.contactPerson, 0, 120))
+        && (!('phone' in d) || isStr(d.phone, 0, 40))
+        && (!('email' in d) || isStr(d.email, 0, 200))
+        && (!('paymentTerms' in d) || isStr(d.paymentTerms, 0, 120))
+        && (!('notes' in d) || isStr(d.notes, 0, 400))
+        && d.status in ['active', 'inactive']
+        && isNonNegNum(d.balanceUsd)
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidPO(d) {
+      return d.keys().hasAll(['poNumber', 'supplierId', 'supplierName', 'orderDate', 'totalRolls', 'totalAmountUsd', 'paidAmountUsd', 'paymentStatus', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['poNumber', 'supplierId', 'supplierName', 'orderDate', 'expectedArrival', 'totalRolls', 'totalAmountUsd', 'paidAmountUsd', 'paymentStatus', 'status', 'items', 'notes', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.poNumber, 1, 64)
+        && isStr(d.supplierId, 1, 128)
+        && isStr(d.supplierName, 1, 140)
+        && isStr(d.orderDate, 1, 32)
+        && (!('expectedArrival' in d) || isStr(d.expectedArrival, 0, 32))
+        && isNonNegNum(d.totalRolls)
+        && isNonNegNum(d.totalAmountUsd)
+        && isNonNegNum(d.paidAmountUsd)
+        && d.paymentStatus in ['unpaid', 'partially_paid', 'paid']
+        && d.status in ['draft', 'pending_approval', 'approved', 'ordered', 'partially_received', 'received', 'cancelled']
+        && (!('items' in d) || (d.items is list && d.items.size() <= 20))
+        && (!('notes' in d) || isStr(d.notes, 0, 400))
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidShipment(d) {
+      return d.keys().hasAll(['shipmentCode', 'poId', 'poNumber', 'containerNumber', 'allocationMethod', 'totalRollsExpected', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['shipmentCode', 'poId', 'poNumber', 'containerNumber', 'shippingCompany', 'departurePort', 'destinationPort', 'shipmentDate', 'eta', 'actualArrival', 'trackingNumber', 'shippingCostUsd', 'insuranceCostUsd', 'customsCostUsd', 'clearanceCostUsd', 'transportCostUsd', 'otherCostUsd', 'allocationMethod', 'totalRollsExpected', 'rollsReceived', 'rollsDamaged', 'rollsMissing', 'branchId', 'warehouseId', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.shipmentCode, 1, 64)
+        && isStr(d.poId, 1, 128)
+        && isStr(d.poNumber, 1, 64)
+        && isStr(d.containerNumber, 1, 64)
+        && (!('shippingCompany' in d) || isStr(d.shippingCompany, 0, 140))
+        && (!('departurePort' in d) || isStr(d.departurePort, 0, 100))
+        && (!('destinationPort' in d) || isStr(d.destinationPort, 0, 100))
+        && (!('shipmentDate' in d) || isStr(d.shipmentDate, 0, 32))
+        && (!('eta' in d) || isStr(d.eta, 0, 32))
+        && (!('actualArrival' in d) || isStr(d.actualArrival, 0, 32))
+        && (!('trackingNumber' in d) || isStr(d.trackingNumber, 0, 100))
+        && (!('shippingCostUsd' in d) || isNonNegNum(d.shippingCostUsd))
+        && (!('insuranceCostUsd' in d) || isNonNegNum(d.insuranceCostUsd))
+        && (!('customsCostUsd' in d) || isNonNegNum(d.customsCostUsd))
+        && (!('clearanceCostUsd' in d) || isNonNegNum(d.clearanceCostUsd))
+        && (!('transportCostUsd' in d) || isNonNegNum(d.transportCostUsd))
+        && (!('otherCostUsd' in d) || isNonNegNum(d.otherCostUsd))
+        && d.allocationMethod in ['equal_per_roll', 'value_proportion']
+        && isNonNegNum(d.totalRollsExpected)
+        && (!('rollsReceived' in d) || isNonNegNum(d.rollsReceived))
+        && (!('rollsDamaged' in d) || isNonNegNum(d.rollsDamaged))
+        && (!('rollsMissing' in d) || isNonNegNum(d.rollsMissing))
+        && (!('branchId' in d) || d.branchId == null || isStr(d.branchId, 0, 128))
+        && (!('warehouseId' in d) || d.warehouseId == null || isStr(d.warehouseId, 0, 128))
+        && d.status in ['in_transit', 'arrived', 'received']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(d) {
+      return d.keys().hasAll(['code', 'name', 'type', 'branchId', 'creditLimitUsd', 'openingBalanceUsd', 'currentBalanceUsd', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['code', 'name', 'businessName', 'type', 'phone', 'email', 'city', 'address', 'branchId', 'creditLimitUsd', 'openingBalanceUsd', 'currentBalanceUsd', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.code, 1, 32)
+        && isStr(d.name, 1, 140)
+        && (!('businessName' in d) || isStr(d.businessName, 0, 160))
+        && d.type in ['wholesale', 'regular', 'vip']
+        && (!('phone' in d) || isStr(d.phone, 0, 40))
+        && (!('email' in d) || isStr(d.email, 0, 200))
+        && (!('city' in d) || isStr(d.city, 0, 80))
+        && (!('address' in d) || isStr(d.address, 0, 240))
+        && isStr(d.branchId, 1, 128)
+        && isNonNegNum(d.creditLimitUsd)
+        && isNonNegNum(d.openingBalanceUsd)
+        && isNonNegNum(d.currentBalanceUsd)
+        && d.status in ['active', 'inactive']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidInvoice(d) {
+      return d.keys().hasAll(['invoiceNumber', 'customerId', 'customerName', 'branchId', 'salesStaffUid', 'saleType', 'rollIds', 'rollCount', 'subtotalUsd', 'discountUsd', 'totalUsd', 'cogsUsd', 'paidUsd', 'outstandingUsd', 'paymentStatus', 'status', 'date', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['invoiceNumber', 'customerId', 'customerName', 'branchId', 'salesStaffUid', 'salesStaffName', 'saleType', 'rollIds', 'rollCount', 'subtotalUsd', 'discountUsd', 'totalUsd', 'cogsUsd', 'paidUsd', 'outstandingUsd', 'paymentStatus', 'status', 'approvalReason', 'notes', 'date', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.invoiceNumber, 1, 64)
+        && isStr(d.customerId, 1, 128)
+        && isStr(d.customerName, 1, 140)
+        && isStr(d.branchId, 1, 128)
+        && isStr(d.salesStaffUid, 1, 128)
+        && (!('salesStaffName' in d) || isStr(d.salesStaffName, 0, 120))
+        && d.saleType in ['cash', 'credit', 'partial']
+        && (d.rollIds is list && d.rollIds.size() >= 1 && d.rollIds.size() <= 50 && d.rollIds[0] is string)
+        && isPosNum(d.rollCount)
+        && isNonNegNum(d.subtotalUsd)
+        && isNonNegNum(d.discountUsd)
+        && isNonNegNum(d.totalUsd)
+        && isNonNegNum(d.cogsUsd)
+        && isNonNegNum(d.paidUsd)
+        && isNonNegNum(d.outstandingUsd)
+        && d.paymentStatus in ['paid', 'partially_paid', 'unpaid']
+        && d.status in ['pending_approval', 'confirmed', 'returned', 'cancelled']
+        && (!('approvalReason' in d) || isStr(d.approvalReason, 0, 240))
+        && (!('notes' in d) || isStr(d.notes, 0, 400))
+        && isStr(d.date, 1, 32)
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidPayment(d) {
+      return d.keys().hasAll(['receiptNumber', 'customerId', 'customerName', 'branchId', 'amountUsd', 'method', 'date', 'createdBy', 'createdAt'])
+        && d.keys().hasOnly(['receiptNumber', 'customerId', 'customerName', 'invoiceId', 'branchId', 'amountUsd', 'method', 'reference', 'date', 'notes', 'createdBy', 'createdAt'])
+        && isStr(d.receiptNumber, 1, 64)
+        && isStr(d.customerId, 1, 128)
+        && isStr(d.customerName, 1, 140)
+        && (!('invoiceId' in d) || d.invoiceId == null || isStr(d.invoiceId, 0, 128))
+        && isStr(d.branchId, 1, 128)
+        && isPosNum(d.amountUsd)
+        && d.method in ['cash', 'bank', 'mobile_money']
+        && (!('reference' in d) || isStr(d.reference, 0, 100))
+        && isStr(d.date, 1, 32)
+        && (!('notes' in d) || isStr(d.notes, 0, 300))
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidReturn(d) {
+      return d.keys().hasAll(['returnNumber', 'invoiceId', 'invoiceNumber', 'customerId', 'customerName', 'branchId', 'rollIds', 'refundAmountUsd', 'reason', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['returnNumber', 'invoiceId', 'invoiceNumber', 'customerId', 'customerName', 'branchId', 'rollIds', 'refundAmountUsd', 'reason', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.returnNumber, 1, 64)
+        && isStr(d.invoiceId, 1, 128)
+        && isStr(d.invoiceNumber, 1, 64)
+        && isStr(d.customerId, 1, 128)
+        && isStr(d.customerName, 1, 140)
+        && isStr(d.branchId, 1, 128)
+        && (d.rollIds is list && d.rollIds.size() >= 1 && d.rollIds.size() <= 50 && d.rollIds[0] is string)
+        && isNonNegNum(d.refundAmountUsd)
+        && isStr(d.reason, 1, 300)
+        && d.status in ['pending', 'approved', 'rejected']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidAccount(d) {
+      return d.keys().hasAll(['code', 'name', 'type', 'balanceUsd', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['code', 'name', 'type', 'balanceUsd', 'status', 'createdAt', 'updatedAt'])
+        && isStr(d.code, 1, 20)
+        && isStr(d.name, 1, 120)
+        && d.type in ['asset', 'liability', 'equity', 'revenue', 'cogs', 'expense']
+        && (d.balanceUsd is int || d.balanceUsd is float)
+        && d.status in ['active', 'inactive']
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidJournalEntry(d) {
+      return d.keys().hasAll(['entryNumber', 'date', 'description', 'referenceType', 'totalDebitUsd', 'totalCreditUsd', 'isReversal', 'lines', 'createdBy', 'createdAt'])
+        && d.keys().hasOnly(['entryNumber', 'date', 'description', 'referenceType', 'referenceId', 'branchId', 'totalDebitUsd', 'totalCreditUsd', 'isReversal', 'reversedEntryId', 'lines', 'createdBy', 'createdAt'])
+        && isStr(d.entryNumber, 1, 64)
+        && isStr(d.date, 1, 32)
+        && isStr(d.description, 1, 240)
+        && isStr(d.referenceType, 1, 40)
+        && (!('referenceId' in d) || d.referenceId == null || isStr(d.referenceId, 0, 128))
+        && (!('branchId' in d) || d.branchId == null || isStr(d.branchId, 0, 128))
+        && isPosNum(d.totalDebitUsd)
+        && isPosNum(d.totalCreditUsd)
+        && d.totalDebitUsd == d.totalCreditUsd
+        && d.isReversal is bool
+        && (!('reversedEntryId' in d) || d.reversedEntryId == null || isStr(d.reversedEntryId, 0, 128))
+        && (d.lines is list && d.lines.size() >= 2 && d.lines.size() <= 20)
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidExpense(d) {
+      return d.keys().hasAll(['expenseNumber', 'category', 'description', 'amountUsd', 'branchId', 'date', 'paymentMethod', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['expenseNumber', 'category', 'description', 'amountUsd', 'branchId', 'date', 'paymentMethod', 'reference', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && isStr(d.expenseNumber, 1, 64)
+        && isStr(d.category, 1, 60)
+        && isStr(d.description, 1, 240)
+        && isPosNum(d.amountUsd)
+        && isStr(d.branchId, 1, 128)
+        && isStr(d.date, 1, 32)
+        && isStr(d.paymentMethod, 1, 40)
+        && (!('reference' in d) || isStr(d.reference, 0, 100))
+        && d.status in ['pending', 'approved', 'rejected']
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidNotification(d) {
+      return d.keys().hasAll(['title', 'message', 'type', 'isRead', 'createdBy', 'createdAt'])
+        && d.keys().hasOnly(['title', 'message', 'type', 'branchId', 'isRead', 'createdBy', 'createdAt'])
+        && isStr(d.title, 1, 140)
+        && isStr(d.message, 1, 400)
+        && isStr(d.type, 1, 40)
+        && (!('branchId' in d) || d.branchId == null || isStr(d.branchId, 0, 128))
+        && d.isRead is bool
+        && isStr(d.createdBy, 1, 128)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(d) {
+      return d.keys().hasAll(['actorUid', 'actorName', 'action', 'module', 'recordId', 'summary', 'createdAt'])
+        && d.keys().hasOnly(['actorUid', 'actorName', 'action', 'module', 'recordId', 'branchId', 'summary', 'createdAt'])
+        && isStr(d.actorUid, 1, 128)
+        && isStr(d.actorName, 1, 120)
+        && isStr(d.action, 1, 60)
+        && isStr(d.module, 1, 60)
+        && isStr(d.recordId, 1, 128)
+        && (!('branchId' in d) || d.branchId == null || isStr(d.branchId, 0, 128))
+        && isStr(d.summary, 1, 320)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidSettings(d) {
+      return d.keys().hasAll(['companyName', 'currency', 'defaultLanguage', 'maxDiscountPercent', 'updatedAt', 'updatedBy'])
+        && d.keys().hasOnly(['companyName', 'email', 'phone', 'address', 'currency', 'defaultLanguage', 'maxDiscountPercent', 'logoUrl', 'updatedAt', 'updatedBy'])
+        && isStr(d.companyName, 1, 140)
+        && (!('email' in d) || isStr(d.email, 0, 200))
+        && (!('phone' in d) || isStr(d.phone, 0, 40))
+        && (!('address' in d) || isStr(d.address, 0, 240))
+        && isStr(d.currency, 3, 8)
+        && d.defaultLanguage in ['so', 'en']
+        && isNonNegNum(d.maxDiscountPercent)
+        && d.maxDiscountPercent <= 50
+        && (!('logoUrl' in d) || isStr(d.logoUrl, 0, 400))
+        && d.updatedAt is timestamp
+        && isStr(d.updatedBy, 1, 128);
+    }
+
+    // Health check doc for startup connectivity test (no PII)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // Users Collection (PII isolated to self or Owner/Manager)
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isOwner() || isManager());
+      allow list: if isOwner() || isManager();
+      allow create: if isValidId(uid) && isVerified() && isValidUserProfile(incoming()) && (
+        (isBootstrappedOwner() && incoming().uid == request.auth.uid && incoming().role == 'owner') ||
+        (request.auth.uid == uid && incoming().uid == request.auth.uid && incoming().role == 'customer' && incoming().status == 'active') ||
+        isOwner()
+      ) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && isVerified() && isValidUserProfile(incoming()) && (
+        (isOwner() && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'branchId', 'status', 'updatedAt'])) ||
+        (request.auth.uid == uid && incoming().uid == existing().uid && incoming().role == existing().role && incoming().status == existing().status && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+      );
+      allow delete: if false;
+    }
+
+    // Branches (Dynamic creation by Owner only)
+    match /branches/{branchId} {
+      allow get: if isValidId(branchId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(branchId) && isOwner() && isValidBranch(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(branchId) && isOwner() && isValidBranch(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'city', 'address', 'phone', 'managerName', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Warehouses
+    match /warehouses/{warehouseId} {
+      allow get: if isValidId(warehouseId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(warehouseId) && isManager() && isValidWarehouse(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(warehouseId) && isManager() && isValidWarehouse(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'branchId', 'location', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Products
+    match /products/{productId} {
+      allow get: if isValidId(productId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(productId) && isStoreOrManager() && isValidProduct(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isStoreOrManager() && isValidProduct(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['sku', 'barcode', 'name', 'category', 'fabricType', 'color', 'pattern', 'description', 'imageUrl', 'purchasePriceUsd', 'wholesalePriceUsd', 'minSellingPriceUsd', 'reorderLevel', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Individual Rolls
+    match /rolls/{rollId} {
+      allow get: if isValidId(rollId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(rollId) && isStoreOrManager() && isValidRoll(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(rollId) && isValidRoll(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+        (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly(['branchId', 'warehouseId', 'sellingPriceUsd', 'landedCostUsd', 'status', 'soldInvoiceId', 'notes', 'updatedAt'])) ||
+        (isSalesOrManager() && existing().status == 'available' && incoming().status == 'sold' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'soldInvoiceId', 'updatedAt'])) ||
+        (isStoreOrManager() && incoming().diff(existing()).affectedKeys().hasOnly(['branchId', 'warehouseId', 'status', 'notes', 'updatedAt']))
+      );
+      allow delete: if false;
+    }
+
+    // Immutable Inventory Movements
+    match /inventoryMovements/{movementId} {
+      allow get: if isValidId(movementId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(movementId) && isStaff() && isValidMovement(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Suppliers
+    match /suppliers/{supplierId} {
+      allow get: if isValidId(supplierId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(supplierId) && isManager() && isValidSupplier(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(supplierId) && isAccountantOrManager() && isValidSupplier(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'companyName', 'country', 'city', 'contactPerson', 'phone', 'email', 'paymentTerms', 'notes', 'status', 'balanceUsd', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Purchase Orders
+    match /purchaseOrders/{poId} {
+      allow get: if isValidId(poId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(poId) && isManager() && isValidPO(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(poId) && isManager() && isValidPO(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['expectedArrival', 'totalRolls', 'totalAmountUsd', 'paidAmountUsd', 'paymentStatus', 'status', 'items', 'notes', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Import Shipments
+    match /shipments/{shipmentId} {
+      allow get: if isValidId(shipmentId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(shipmentId) && isStoreOrManager() && isValidShipment(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(shipmentId) && isStoreOrManager() && isValidShipment(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['shippingCompany', 'departurePort', 'destinationPort', 'eta', 'actualArrival', 'trackingNumber', 'shippingCostUsd', 'insuranceCostUsd', 'customsCostUsd', 'clearanceCostUsd', 'transportCostUsd', 'otherCostUsd', 'allocationMethod', 'rollsReceived', 'rollsDamaged', 'rollsMissing', 'branchId', 'warehouseId', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Customers
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(customerId) && isSalesOrManager() && isValidCustomer(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(customerId) && isValidCustomer(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+        (isManager() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'businessName', 'type', 'phone', 'email', 'city', 'address', 'branchId', 'creditLimitUsd', 'currentBalanceUsd', 'status', 'updatedAt'])) ||
+        ((isSalesOrManager() || isAccountantOrManager()) && incoming().diff(existing()).affectedKeys().hasOnly(['currentBalanceUsd', 'updatedAt']))
+      );
+      allow delete: if false;
+    }
+
+    // Sales Invoices
+    match /salesInvoices/{invoiceId} {
+      allow get: if isValidId(invoiceId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(invoiceId) && isSalesOrManager() && isValidInvoice(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(invoiceId) && isValidInvoice(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+        (isManager() && incoming().diff(existing()).affectedKeys().hasOnly(['paidUsd', 'outstandingUsd', 'paymentStatus', 'status', 'approvalReason', 'notes', 'updatedAt'])) ||
+        (isAccountantOrManager() && incoming().diff(existing()).affectedKeys().hasOnly(['paidUsd', 'outstandingUsd', 'paymentStatus', 'updatedAt']))
+      );
+      allow delete: if false;
+    }
+
+    // Customer Payments (Immutable once recorded)
+    match /customerPayments/{paymentId} {
+      allow get: if isValidId(paymentId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(paymentId) && (isSalesOrManager() || isAccountantOrManager()) && isValidPayment(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Sales Returns
+    match /salesReturns/{returnId} {
+      allow get: if isValidId(returnId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(returnId) && isSalesOrManager() && isValidReturn(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(returnId) && isManager() && isValidReturn(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Chart of Accounts
+    match /accounts/{accountId} {
+      allow get: if isValidId(accountId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(accountId) && isAccountantOrManager() && isValidAccount(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(accountId) && isAccountantOrManager() && isValidAccount(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'balanceUsd', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Double-Entry Journal Entries (Strictly Immutable)
+    match /journalEntries/{entryId} {
+      allow get: if isValidId(entryId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(entryId) && isStaff() && isValidJournalEntry(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Expenses
+    match /expenses/{expenseId} {
+      allow get: if isValidId(expenseId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(expenseId) && isAccountantOrManager() && isValidExpense(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(expenseId) && isManager() && isValidExpense(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // In-App Notifications
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(notifId) && isStaff() && isValidNotification(incoming()) && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time;
+      allow update: if isValidId(notifId) && isStaff() && isValidNotification(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if false;
+    }
+
+    // Immutable Audit Logs
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && (isOwner() || isManager());
+      allow list: if isOwner() || isManager();
+      allow create: if isValidId(logId) && isStaff() && isValidAuditLog(incoming()) && incoming().actorUid == request.auth.uid && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Company Settings
+    match /settings/{docId} {
+      allow get: if isValidId(docId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(docId) && isOwner() && isValidSettings(incoming()) && incoming().updatedAt == request.time && incoming().updatedBy == request.auth.uid;
+      allow update: if isValidId(docId) && isOwner() && isValidSettings(incoming()) && incoming().updatedAt == request.time && incoming().updatedBy == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['companyName', 'email', 'phone', 'address', 'currency', 'defaultLanguage', 'maxDiscountPercent', 'logoUrl', 'updatedAt', 'updatedBy']);
+      allow delete: if false;
+    }
+  }
+}
